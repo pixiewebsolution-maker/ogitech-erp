@@ -1,0 +1,136 @@
+@import "tailwindcss";
+
+/*
+  OAGITECH design tokens.
+  World: an inspection-tag system. A deep steel rail carries navigation; work happens on a cool, bright ground
+  under daylight or office light; safety amber marks the primary action; four tag colours carry status
+  (compliant / observation / restricted / reject) everywhere, exactly as on a physical inspection tag.
+*/
+@theme {
+  --font-sans: "Public Sans Variable", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Barlow Semi Condensed", "Public Sans Variable", system-ui, sans-serif;
+
+  /* Steel rail */
+  --color-rail: oklch(0.255 0.035 255);
+  --color-rail-raised: oklch(0.315 0.045 255);
+  --color-rail-line: oklch(0.36 0.04 255);
+  --color-rail-ink: oklch(0.93 0.01 255);
+  --color-rail-muted: oklch(0.74 0.025 255);
+
+  /* Work ground */
+  --color-ground: oklch(0.972 0.005 250);
+  --color-surface: oklch(0.995 0.002 250);
+  --color-sunken: oklch(0.953 0.007 250);
+  --color-line: oklch(0.9 0.01 250);
+  --color-line-strong: oklch(0.82 0.015 250);
+
+  --color-ink: oklch(0.25 0.025 255);
+  --color-ink-2: oklch(0.42 0.025 255);
+  --color-ink-3: oklch(0.52 0.022 255);
+
+  /* Safety amber: primary action */
+  --color-amber: oklch(0.8 0.165 78);
+  --color-amber-strong: oklch(0.74 0.165 72);
+  --color-amber-ink: oklch(0.26 0.05 65);
+
+  /* Steel blue: links, selection, info */
+  --color-steel: oklch(0.46 0.12 255);
+  --color-steel-soft: oklch(0.94 0.03 255);
+
+  /* Inspection-tag status colours (text on tint is >= 4.5:1) */
+  --color-ok: oklch(0.44 0.11 152);
+  --color-ok-soft: oklch(0.94 0.045 152);
+  --color-watch: oklch(0.45 0.1 80);
+  --color-watch-soft: oklch(0.95 0.07 92);
+  --color-restrict: oklch(0.47 0.14 52);
+  --color-restrict-soft: oklch(0.94 0.055 55);
+  --color-reject: oklch(0.46 0.17 25);
+  --color-reject-soft: oklch(0.94 0.045 25);
+
+  --radius-control: 6px;
+  --radius-panel: 8px;
+
+  --shadow-panel: 0 1px 2px oklch(0.25 0.03 255 / 0.06), 0 2px 6px oklch(0.25 0.03 255 / 0.04);
+  --shadow-pop: 0 4px 6px oklch(0.25 0.03 255 / 0.08), 0 12px 28px oklch(0.25 0.03 255 / 0.14);
+}
+
+@layer base {
+  html {
+    background: var(--color-ground);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body { min-height: 100dvh; font-variant-numeric: tabular-nums; }
+  h1, h2, h3 { font-family: var(--font-display); letter-spacing: 0.005em; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  ::selection { background: var(--color-amber); color: var(--color-amber-ink); }
+  :focus-visible { outline: 2px solid var(--color-steel); outline-offset: 2px; border-radius: 3px; }
+  input, select, textarea, button { font: inherit; }
+  input::placeholder, textarea::placeholder { color: var(--color-ink-3); opacity: 1; }
+  a { text-underline-offset: 3px; }
+  * { scrollbar-width: thin; scrollbar-color: var(--color-line-strong) transparent; }
+  input, textarea { caret-color: var(--color-steel); }
+}
+
+@layer components {
+  /* Project / service code, e.g. NDT-003-R1-26-0001: set as a stamped identifier, not monospace */
+  .code {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .label { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-ink-3); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/*
+  Client portal theme: deep navy rail, soft blue ground, white rounded cards, navy primary buttons.
+  Scoped to .theme-client so the staff portals keep the inspection-tag theme.
+*/
+.theme-client {
+  --font-sans: "Inter Variable", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Inter Variable", "Segoe UI", system-ui, sans-serif;
+
+  --color-rail: #0a1526;
+  --color-rail-raised: #2a4468;
+  --color-rail-line: #22344f;
+  --color-rail-ink: #eaf0fa;
+  --color-rail-muted: #a4b3ca;
+
+  --color-ground: #f0f5fd;
+  --color-surface: #ffffff;
+  --color-sunken: #f4f6fa;
+  --color-line: #e3e9f2;
+  --color-line-strong: #cdd6e4;
+  --color-ink: #0f1d33;
+  --color-ink-2: #46546c;
+  --color-ink-3: #66758d;
+
+  --color-amber: #0b2c53;
+  --color-amber-strong: #08223f;
+  --color-amber-ink: #ffffff;
+  --color-steel: #2b5cc9;
+  --color-steel-soft: #e4ecfc;
+
+  --color-ok: #1d7a4c;       --color-ok-soft: #e4f5ed;
+  --color-watch: #a5600a;    --color-watch-soft: #fdeed8;
+  --color-restrict: #b4540c; --color-restrict-soft: #fde9dc;
+  --color-reject: #b3261e;   --color-reject-soft: #fde8e6;
+
+  --radius-control: 10px;
+  --radius-panel: 16px;
+  --shadow-panel: 0 1px 2px rgb(16 40 80 / 0.04), 0 4px 14px rgb(16 40 80 / 0.04);
+
+  background: var(--color-ground);
+  color: var(--color-ink);
+}
+.theme-client h1, .theme-client h2, .theme-client h3 { letter-spacing: -0.01em; }

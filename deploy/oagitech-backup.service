@@ -1,0 +1,8 @@
+[Unit]
+Description=OAGITECH nightly backup (database + uploaded files)
+
+[Service]
+Type=oneshot
+User=oagitech
+Group=oagitech
+ExecStart=/opt/oagitech/repo/deploy/backup.sh

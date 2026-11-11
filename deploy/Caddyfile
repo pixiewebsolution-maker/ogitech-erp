@@ -1,0 +1,18 @@
+# /etc/caddy/Caddyfile
+# Replace erp.example.com with the real domain (DNS A record pointing at this server). Caddy obtains and renews the
+# HTTPS certificate automatically; phones need HTTPS to install the employee portal and use the camera reliably.
+# For a test server with only an internal IP, use:  https://192.168.x.x { tls internal ... }  (browsers will warn once).
+erp.example.com {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:3000
+	request_body {
+		max_size 200MB
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+	log {
+		output file /var/log/caddy/oagitech.log
+	}
+}

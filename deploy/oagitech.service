@@ -1,0 +1,27 @@
+[Unit]
+Description=OAGITECH ERP (Next.js)
+After=network.target postgresql.service
+Requires=postgresql.service
+
+[Service]
+Type=simple
+User=oagitech
+Group=oagitech
+WorkingDirectory=/opt/oagitech/current
+EnvironmentFile=/etc/oagitech/oagitech.env
+Environment=NODE_ENV=production
+Environment=PORT=3000
+Environment=HOSTNAME=127.0.0.1
+ExecStart=/usr/bin/node server.js
+Restart=always
+RestartSec=3
+
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/oagitech
+
+[Install]
+WantedBy=multi-user.target
