@@ -10,9 +10,9 @@ export function Card({ icon, title, href, linkLabel = "View All", children, clas
 }) {
   return (
     <section className={cn("rounded-2xl border border-line bg-surface shadow-panel", className)}>
-      <header className="flex items-center justify-between gap-3 px-6 pb-3 pt-5">
-        <h2 className="flex items-center gap-3 text-[19px] font-semibold text-ink"><span aria-hidden className="text-ink">{icon}</span>{title}</h2>
-        {href && <Link href={href} className="inline-flex items-center gap-1.5 text-[15px] font-medium text-steel hover:underline">{linkLabel} <ArrowRight size={16} aria-hidden /></Link>}
+      <header className="flex items-center justify-between gap-2 px-6 pb-3 pt-5 sm:gap-3">
+        <h2 className="flex items-center gap-2 text-[19px] font-semibold text-ink sm:gap-3"><span aria-hidden className="text-ink">{icon}</span>{title}</h2>
+        {href && <Link href={href} className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[15px] font-medium text-steel hover:underline">{linkLabel} <ArrowRight size={16} aria-hidden /></Link>}
       </header>
       <div className={flush ? "" : "px-6 pb-6"}>{children}</div>
     </section>
@@ -64,7 +64,7 @@ export function DocRowItem({ doc }: { doc: { file_id: string; title?: string; or
     <li className="flex items-center gap-3.5 border-t border-line px-6 py-3.5 first:border-t-0">
       <FileBadge mime={doc.mime} name={doc.original_name} />
       <span className="min-w-0 flex-1 leading-tight">
-        <span className="block truncate text-[15px] font-semibold text-ink">{doc.title ?? doc.original_name}</span>
+        <span className="block break-words text-[15px] font-semibold text-ink sm:truncate">{doc.title ?? doc.original_name}</span>
         <span className="mt-0.5 block text-[13px] text-ink-3">{fmtBytes(doc.size_bytes)} · {fmtDate(doc.date)}{doc.sub ? ` · ${doc.sub}` : ""}</span>
       </span>
       <a href={`/api/files/${doc.file_id}`} download aria-label={`Download ${doc.title ?? doc.original_name}`} className="grid size-10 shrink-0 place-items-center rounded-xl text-ink-2 hover:bg-sunken hover:text-ink"><Download size={20} aria-hidden /></a>

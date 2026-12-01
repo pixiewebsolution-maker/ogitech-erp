@@ -43,7 +43,7 @@ function BookAService() {
                 className="group flex h-[66px] items-center gap-3 rounded-xl border border-[#e2e6ee] bg-gradient-to-b from-[#f9fafe] to-[#eaeefa] pl-2 pr-3 transition-[border-color,box-shadow] hover:border-[#c9d1e2] hover:shadow-[0_4px_14px_rgb(30_56_120/0.10)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2340d8]">
                 <span aria-hidden className="grid h-[52px] w-[66px] shrink-0 place-items-center">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/client/services/${s.img}.png`} alt="" width={s.w} height={s.h} loading="lazy" decoding="async"
+                  <img src={`/client/services/${s.img}.png`} alt="" width={s.w} height={s.h} decoding="async"
                     className="h-auto max-h-[52px] w-auto max-w-[66px] object-contain drop-shadow-[0_2px_2px_rgb(16_24_40/0.12)]" />
                 </span>
                 <span className="min-w-0 flex-1 text-[14px] font-semibold leading-[1.3] text-[#111318]">
@@ -62,7 +62,7 @@ function BookAService() {
 
 function Due({ days }: { days: number }) {
   const label = days === 0 ? "Due today" : days === 1 ? "Due tomorrow" : `Due in ${days} days`;
-  return <Pill tone={days <= 7 ? "amber" : "blue"} className="h-8 px-3.5 text-sm">{label}</Pill>;
+  return <Pill tone={days <= 7 ? "amber" : "blue"} className="col-start-2 h-8 justify-self-start px-3.5 text-sm">{label}</Pill>;
 }
 
 export default async function ClientDashboard() {
@@ -82,6 +82,8 @@ export default async function ClientDashboard() {
         </div>
       </section>
 
+      <BookAService />
+
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-[1fr_1fr_1fr_1fr_1.4fr]">
         <Kpi href="/client/projects?status=active" icon={<ClipboardList size={24} strokeWidth={1.7} />} tint="bg-[#dee8fe] text-[#3a62c8]" value={fmtNumber(k.active)} label="Active Projects" />
         <Kpi href="/client/rfqs?status=open" icon={<FileText size={24} strokeWidth={1.7} />} tint="bg-[#dee8fe] text-[#3a62c8]" value={fmtNumber(k.open_rfqs)} label="Open RFQs" />
@@ -90,7 +92,7 @@ export default async function ClientDashboard() {
         <Kpi href="/client/invoices?status=open" icon={<FileCheck2 size={24} strokeWidth={1.7} />} tint="bg-[#e0e7f5] text-[#4a5d85]" value={fmtMoney(k.outstanding)} label="Outstanding Payments" />
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.78fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.78fr)_minmax(0,1fr)]">
         <Card icon={<Layers size={24} strokeWidth={1.7} />} title="Recent Projects" href="/client/projects" flush>
           {recent.length === 0 ? <Empty title="No projects yet">When you accept a quotation, your project appears here with its project code.</Empty> : (
             <div className="overflow-x-auto">
@@ -127,7 +129,7 @@ export default async function ClientDashboard() {
         </Card>
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         <Card icon={<FileText size={24} strokeWidth={1.7} />} title="Latest Documents" href="/client/reports" flush>
           {docs.length === 0 ? <Empty title="No documents yet">Inspection reports and certificates appear here once they are released to you.</Empty> : (
             <ul>{docs.map((d) => <DocRowItem key={d.id} doc={{ file_id: d.file_id, title: undefined, original_name: d.title, size_bytes: d.size_bytes, mime: d.mime, date: d.issued_on ?? d.released_at, sub: d.project_code }} />)}</ul>
@@ -140,13 +142,13 @@ export default async function ClientDashboard() {
               {upcoming.map((u) => {
                 const d = new Date(u.start_date + "T00:00:00Z");
                 return (
-                  <li key={u.id} className="flex items-center gap-4 border-t border-line px-6 py-3.5 first:border-t-0">
-                    <span aria-hidden className="grid size-[52px] shrink-0 place-items-center rounded-xl bg-[#f0f3fd] text-center leading-none">
+                  <li key={u.id} className="grid grid-cols-[52px_minmax(0,1fr)] items-center gap-x-4 gap-y-2 border-t border-line px-6 py-3.5 first:border-t-0 sm:flex">
+                    <span aria-hidden className="row-span-2 grid size-[52px] shrink-0 place-items-center self-start rounded-xl bg-[#f0f3fd] text-center leading-none sm:self-center">
                       <span><span className="block text-[19px] font-bold text-ink">{d.getUTCDate()}</span><span className="mt-0.5 block text-[13px] text-ink-2">{MONTH.format(d)}</span></span>
                     </span>
                     <span className="min-w-0 flex-1 leading-tight">
-                      <Link href={`/client/projects/${u.id}`} className="block truncate text-[15px] font-semibold text-ink hover:underline">{u.title}</Link>
-                      <span className="mt-0.5 block truncate text-[13px] text-ink-3">{u.project_code} · {u.site_location ?? fmtDate(u.start_date)}</span>
+                      <Link href={`/client/projects/${u.id}`} className="block break-words text-[15px] font-semibold text-ink hover:underline sm:truncate">{u.title}</Link>
+                      <span className="mt-0.5 block break-words text-[13px] text-ink-3 sm:truncate">{u.project_code} · {u.site_location ?? fmtDate(u.start_date)}</span>
                     </span>
                     <Due days={u.days} />
                   </li>
@@ -156,8 +158,6 @@ export default async function ClientDashboard() {
           )}
         </Card>
       </div>
-
-      <BookAService />
     </div>
   );
 }

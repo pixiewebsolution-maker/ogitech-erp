@@ -49,7 +49,7 @@ export default async function ClientProject({ params, searchParams }: { params: 
             ]} />
         </Card>
 
-        <div className="grid gap-6 xl:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
           <Card icon={<FileText size={24} strokeWidth={1.7} />} title="Reports & certificates" flush>
             {d.docs.filter((x) => x.released).length === 0 ? <Empty title="Nothing released yet">Reports and certificates appear here as soon as our QA team releases them.</Empty> : (
               <ul>{d.docs.filter((x) => x.released).map((x) => <DocRowItem key={x.id} doc={{ file_id: x.file_id, title: x.title, original_name: x.original_name, size_bytes: x.size_bytes, mime: x.mime, date: x.issued_on ?? x.released_at, sub: x.kind }} />)}</ul>

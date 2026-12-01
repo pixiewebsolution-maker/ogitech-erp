@@ -15,7 +15,7 @@ const Item = ({ label, children }: { label: string; children: React.ReactNode })
 export function RfqDetailView({ d, staff }: { d: RfqDetail; staff?: boolean }) {
   const r = d.r;
   return (
-    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+    <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
       <div className="space-y-6">
         <Panel title="Request">
           <dl className="grid gap-4 sm:grid-cols-2">
