@@ -6,6 +6,13 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev"],
       "port": 3000
+    },
+    {
+      "name": "oagitech-web-3002",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": ["/c", "set BETTER_AUTH_URL=http://localhost:3002&& set APP_BASE_URL=http://localhost:3002&& npm run dev -- -p 3002"],
+      "port": 3002,
+      "autoPort": false
     }
   ]
 }

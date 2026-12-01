@@ -3,13 +3,12 @@
 // Everything hangs off sample projects, so `db:demo:remove` deletes it with them.
 import type pg from "pg";
 import { createSampleTemplate, demoChecklist } from "./demo-checklists";
-
-const D = "demo.oagitech.local";
+import { regionalEmail } from "./demo-accounts";
 
 export async function seedDemoCrews(c: pg.Client, storageDir: string) {
   const as = (uid: string) => c.query("select set_config('app.user_id', $1, true)", [uid]);
-  const user = async (slug: string) => (await c.query(`select id from "user" where email = $1`, [`reg001.${slug}@${D}`])).rows[0].id as string;
-  const emp = async (slug: string) => (await c.query(`select id from employees where email = $1`, [`reg001.${slug}@${D}`])).rows[0].id as string;
+  const user = async (slug: string) => (await c.query(`select id from "user" where email = $1`, [regionalEmail("REG-001", slug)])).rows[0].id as string;
+  const emp = async (slug: string) => (await c.query(`select id from employees where email = $1`, [regionalEmail("REG-001", slug)])).rows[0].id as string;
   const project = async (like: string) => (await c.query(`select id, start_date, end_date from projects where is_sample and title ilike $1 limit 1`, [like])).rows[0] as { id: string; start_date: string; end_date: string } | undefined;
 
   const mgr = await user("branch-manager");

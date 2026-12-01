@@ -12,10 +12,10 @@ type Service = { code: string; name: string; category: string; family: string; f
 const SHOW = 60;
 
 /** Searchable picker over the 563-service catalogue. Selected codes travel as repeated `services` fields. */
-function ServicePicker({ services }: { services: Service[] }) {
+function ServicePicker({ services, initialFamily = "", initialQuery = "" }: { services: Service[]; initialFamily?: string; initialQuery?: string }) {
   const [selected, setSelected] = useState<string[]>([]);
-  const [q, setQ] = useState("");
-  const [family, setFamily] = useState("");
+  const [q, setQ] = useState(initialQuery);
+  const [family, setFamily] = useState(initialFamily);
   const { error } = useField("services");
   const families = useMemo(() => [...new Map(services.map((s) => [s.family, s.family_name])).entries()], [services]);
 
@@ -74,8 +74,10 @@ function ServicePicker({ services }: { services: Service[] }) {
   );
 }
 
-export function RfqForm({ action, services, projects, submitLabel = "Submit RFQ", cancelHref = "/client/rfqs" }: {
+export function RfqForm({ action, services, projects, submitLabel = "Submit RFQ", cancelHref = "/client/rfqs", initialFamily, initialQuery }: {
   action: (prev: State, fd: FormData) => Promise<State>; services: Service[]; projects?: { id: string; label: string }[]; submitLabel?: string; cancelHref?: string;
+  /** Pre-filter the service picker, e.g. when arriving from a "Book a Service" card. */
+  initialFamily?: string; initialQuery?: string;
 }) {
   const attach = useField("attachments");
   return (
@@ -86,7 +88,7 @@ export function RfqForm({ action, services, projects, submitLabel = "Submit RFQ"
         <TextField label="Site / location" name="site_location" required placeholder="e.g. Jubail Industrial Area" autoComplete="off" />
         <TextField label="Needed by" name="required_by" type="date" hint="Optional. The latest date you need the work done." />
       </div>
-      <ServicePicker services={services} />
+      <ServicePicker services={services} initialFamily={initialFamily} initialQuery={initialQuery} />
       <TextAreaField label="Scope of work" name="description" rows={5} hint="What needs to be inspected, tested or calibrated: quantities, standards, access and any restrictions." />
       <div className="space-y-1.5">
         <label htmlFor="attachments" className="block text-sm font-semibold text-ink">Attachments</label>

@@ -2,6 +2,7 @@
 // maintenance status flow, allocation rules, transfer state machine). Demo only; every asset is flagged is_sample.
 // The makers below are invented. Real inventories are entered by each region through the portal.
 import type pg from "pg";
+import { regionalEmail } from "./demo-accounts";
 
 type Cert = [issuedDaysAgo: number, expiresInDays: number];
 type Item = {
@@ -31,7 +32,7 @@ const ITEMS: Item[] = [
   { type: "Hand Tools", name: "Technician hand tool set", maker: "Halden Tools", model: "HT-120", prefix: "HTS", cost: 950, qty: 6 },
 ];
 
-const TZ_USER = (tag: string, slug: string) => `${tag}.${slug}@demo.oagitech.local`;
+const TZ_USER = regionalEmail;
 
 /** Remove every demo asset and what hangs off it. Real (non-sample) assets are never touched. */
 export async function purgeSampleAssets(c: pg.Client) {

@@ -7,6 +7,10 @@ import { Button, Field, Input } from "@/components/ui/primitives";
 
 type Step = "credentials" | "totp" | "backup";
 
+/** A bare username ("admin", "regional1") signs in as <username>@LOGIN_DOMAIN. Keep in sync with db/seed/demo-accounts.ts. */
+const LOGIN_DOMAIN = "oagitech.local";
+const toEmail = (v: string) => { const s = v.trim().toLowerCase(); return s.includes("@") ? s : `${s}@${LOGIN_DOMAIN}`; };
+
 export function LoginForm({ next }: { next: string | null }) {
   const router = useRouter();
   const [step, setStep] = useState<Step>("credentials");
@@ -25,10 +29,10 @@ export function LoginForm({ next }: { next: string | null }) {
     e.preventDefault();
     setPending(true);
     setError(null);
-    const { data, error: err } = await authClient.signIn.email({ email: email.trim(), password });
+    const { data, error: err } = await authClient.signIn.email({ email: toEmail(email), password });
     setPending(false);
     if (err) {
-      setError(err.status === 429 ? "Too many attempts. Wait a minute and try again." : "Email or password is incorrect.");
+      setError(err.status === 429 ? "Too many attempts. Wait a minute and try again." : "Username or password is incorrect.");
       return;
     }
     if ((data as { twoFactorRedirect?: boolean } | null)?.twoFactorRedirect) {
@@ -80,8 +84,8 @@ export function LoginForm({ next }: { next: string | null }) {
 
   return (
     <form onSubmit={submitCredentials} className="mt-8 space-y-5" noValidate>
-      <Field label="Email" htmlFor="email">
-        <Input id="email" type="email" large autoFocus autoComplete="username" value={email}
+      <Field label="Username" htmlFor="email">
+        <Input id="email" type="text" large autoFocus autoComplete="username" autoCapitalize="none" spellCheck={false} value={email}
           onChange={(e) => setEmail(e.target.value)} required />
       </Field>
       <Field label="Password" htmlFor="password" error={error}>

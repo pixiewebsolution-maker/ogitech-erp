@@ -1,7 +1,8 @@
 // DEMO accounts for development and demos: one login per role, and the full 14-person team in every region
 // (70 regional accounts + 2 Head Office accounts). Clearly separate from real company records:
-// every demo account uses the e-mail domain @demo.oagitech.local, and `npm run db:demo:remove` deletes them all.
-// Passwords are random per account and written to .local/LOGIN-CREDENTIALS.md (gitignored). NEVER run in production.
+// demo logins use short usernames (admin, accounts, client, regional1, regional1.ndt-technician, …; see ./demo-accounts.ts),
+// and `npm run db:demo:remove` deletes them all. Every account gets DEMO_PASSWORD (random per account when unset);
+// the list is written to .local/LOGIN-CREDENTIALS.md (gitignored). NEVER run in production.
 import { randomBytes, randomUUID } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import pg from "pg";
@@ -11,9 +12,9 @@ import { purgeSampleClients, seedCommercial } from "./demo-commercial";
 import { purgeSampleAssets, seedDemoEquipment } from "./demo-equipment";
 import { seedDemoCrews } from "./demo-crews";
 import { collectSampleEvidence } from "./demo-checklists";
+import { DEMO_LOGIN, DEMO_USERS_WHERE, loginName, regionalEmail } from "./demo-accounts";
 
 loadEnv();
-const DOMAIN = "demo.oagitech.local";
 
 // The exact 14-person regional structure from the brief (13 designations).
 const TEAM: { slug: string; title: string; role: string; count: number }[] = [
@@ -54,7 +55,7 @@ async function main() {
     await purgeSampleClients(c, process.env.FILE_STORAGE_DIR ?? "./.local/files");
     await afterClients();
     await c.query(`delete from employees where is_sample`);
-    await c.query(`delete from "user" where email like $1`, [`%@${DOMAIN}`]);
+    await c.query(`delete from "user" where ${DEMO_USERS_WHERE}`);
 
     const regions = (await c.query(`select id, code, name from regions order by sort_order`)).rows as { id: string; code: string; name: string }[];
     if (regions.length !== 5) throw new Error("Run `npm run db:seed` first (regions are missing).");
@@ -73,15 +74,14 @@ async function main() {
       return id;
     }
 
-    await create(`accounts.manager@${DOMAIN}`, "Accounts Manager (Head Office)", "accounts_manager", null, "Accounts", "All regions");
-    const accountsUser = await create(`accounts.officer@${DOMAIN}`, "Accounts Officer (Head Office)", "accounts_officer", null, "Accounts", "All regions");
+    await create(DEMO_LOGIN.accountsManager, "Accounts Manager (Head Office)", "accounts_manager", null, "Accounts", "All regions");
+    const accountsUser = await create(DEMO_LOGIN.accountsOfficer, "Accounts Officer (Head Office)", "accounts_officer", null, "Accounts", "All regions");
 
     for (const r of regions) {
-      const tag = r.code.toLowerCase().replace("-", "");
       for (const d of TEAM) {
         for (let i = 1; i <= d.count; i++) {
           const suffix = d.count > 1 ? ` ${i}` : "";
-          const email = `${tag}.${d.slug}${d.count > 1 ? `-${i}` : ""}@${DOMAIN}`;
+          const email = regionalEmail(r.code, d.count > 1 ? `${d.slug}-${i}` : d.slug);
           const portal = ["branch_manager", "branch_admin", "qaqc_engineer", "hse_officer", "training_coordinator"].includes(d.role) ? "Regional" : "Employee (mobile)";
           const uid = await create(email, `${d.title}${suffix} · ${r.code}`, d.role, r.id, portal, r.name);
           const { rows } = await c.query(
@@ -102,15 +102,15 @@ async function main() {
         `insert into clients (name, cr_number, vat_number, address, city, is_sample)
          values ('Gulf Process Industries (demo)', '1010000000', '300000000000003', 'Industrial Area, Jubail', 'Jubail', true) returning id`)).rows[0].id;
       const uid = randomUUID();
-      await c.query(`insert into "user" (id, name, email, "emailVerified") values ($1,$2,$3,true)`, [uid, "Client Contact (demo)", "client@" + DOMAIN]);
+      await c.query(`insert into "user" (id, name, email, "emailVerified") values ($1,$2,$3,true)`, [uid, "Client Contact (demo)", DEMO_LOGIN.client]);
       await c.query(
         `insert into account (id, "accountId", "providerId", "userId", password, "updatedAt") values ($1,$2,'credential',$2,$3,now())`,
         [randomUUID(), uid, await hashPassword(pw)]);
       await c.query(`insert into profiles (user_id, full_name) values ($1,$2)`, [uid, "Client Contact (demo)"]);
       await c.query(
         `insert into client_contacts (client_id, user_id, full_name, email, job_title, is_primary) values ($1,$2,'Client Contact (demo)',$3,'Maintenance Planner',true)`,
-        [clientId, uid, "client@" + DOMAIN]);
-      creds.push({ portal: "Client portal", role: "Client contact · Gulf Process Industries (demo)", scope: "Client", email: "client@" + DOMAIN, password: pw });
+        [clientId, uid, DEMO_LOGIN.client]);
+      creds.push({ portal: "Client portal", role: "Client contact · Gulf Process Industries (demo)", scope: "Client", email: DEMO_LOGIN.client, password: pw });
 
       const east = regions[0];
       const eastManager = managers.get(east.id);
@@ -155,20 +155,21 @@ async function main() {
     "",
     `Sign in at ${base}/login. This file is gitignored; do not share it or reuse these passwords anywhere real.`,
     process.env.REQUIRE_2FA === "false"
-      ? "Two-factor authentication is currently OFF (REQUIRE_2FA=false), so email + password is enough."
+      ? "Two-factor authentication is currently OFF (REQUIRE_2FA=false), so username + password is enough."
       : "Two-factor authentication is ON for Super Admin and Accounts: you will be asked to set it up at first sign-in.",
-    "Employee and regional accounts are demo accounts (e-mail domain @demo.oagitech.local). Remove them all with `npm run db:demo:remove`.",
+    "Type the username on its own (e.g. admin, client, regional1); the login box adds the rest. Full e-mail addresses also work.",
+    "regionalN is the Branch Manager of region N; the rest of that team is regionalN.<role>. Remove all demo accounts with `npm run db:demo:remove`.",
     "",
     "## Head Office",
     "",
-    "| Portal | Role | Scope | Email | Password |",
+    "| Portal | Role | Scope | Username | Password |",
     "|---|---|---|---|---|",
-    `| Super Admin | System Administrator | All regions | ${admin.email} | ${admin.password} |`,
-    ...creds.filter((x) => x.portal === "Accounts").map((x) => `| ${x.portal} | ${x.role} | ${x.scope} | ${x.email} | ${x.password} |`),
+    `| Super Admin | System Administrator | All regions | ${loginName(admin.email)} | ${admin.password} |`,
+    ...creds.filter((x) => x.portal === "Accounts").map((x) => `| ${x.portal} | ${x.role} | ${x.scope} | ${loginName(x.email)} | ${x.password} |`),
   ];
   for (const region of [...new Set(creds.filter((x) => x.portal !== "Accounts").map((x) => x.scope))]) {
-    lines.push("", `## ${region}`, "", "| Portal | Role | Email | Password |", "|---|---|---|---|");
-    for (const x of creds.filter((y) => y.scope === region)) lines.push(`| ${x.portal} | ${x.role} | ${x.email} | ${x.password} |`);
+    lines.push("", `## ${region}`, "", "| Portal | Role | Username | Password |", "|---|---|---|---|");
+    for (const x of creds.filter((y) => y.scope === region)) lines.push(`| ${x.portal} | ${x.role} | ${loginName(x.email)} | ${x.password} |`);
   }
   mkdirSync(".local", { recursive: true });
   writeFileSync(".local/LOGIN-CREDENTIALS.md", lines.join("\n") + "\n", "utf8");

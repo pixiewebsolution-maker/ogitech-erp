@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Calendar, CircleCheck, ClipboardList, CreditCard, FileCheck2, FileDown, FilePlus2, FileText, Layers, Plus, Wallet, Zap, BadgeCheck } from "lucide-react";
+import { ArrowRight, Calendar, ChevronRight, CircleCheck, ClipboardList, FileCheck2, FileText, Layers, Plus, Wallet } from "lucide-react";
 import { requireContext } from "@/lib/session";
 import { clientHome, listDocuments } from "@/modules/commercial/queries";
 import { PROJECT_STATUS } from "@/modules/commercial/schema";
@@ -12,6 +12,53 @@ export const metadata: Metadata = { title: "Dashboard" };
 export const dynamic = "force-dynamic";
 
 const MONTH = new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" });
+
+/** "Book a Service" cards. Each opens the RFQ form with the service picker filtered to that family (and search term). */
+const BOOK = [
+  { img: "equipment-tools", w: 168, h: 135, title: ["Equipment &", "Tools Inspection"], family: "SIN" },
+  { img: "ppe", w: 162, h: 156, title: ["PPE", "Inspection"], family: "PPE" },
+  { img: "ndt", w: 153, h: 126, title: ["NDT Services"], sub: "(Civil & Mechanical)", family: "NDT" },
+  { img: "calibration", w: 132, h: 159, title: ["Calibration", "Services"], family: "CAL" },
+  { img: "pressure-test", w: 150, h: 165, title: ["Pressure", "Test Services"], family: "PRT" },
+  { img: "underwater-marine", w: 177, h: 144, title: ["Underwater &", "Marine Services"], family: "UWI" },
+  { img: "lifting", w: 96, h: 180, title: ["Lifting Equipment", "Inspection"], family: "SIN", q: "lifting" },
+  { img: "software-it", w: 162, h: 153, title: ["Software Development", "& IT Services"], family: "SWD" },
+] as const;
+
+function BookAService() {
+  return (
+    <section aria-labelledby="book-a-service" className="rounded-2xl border border-[#e6e9f1] bg-[#f9fafe] px-4 pb-4 pt-4 shadow-[0_1px_2px_rgb(16_40_80/0.04)] sm:px-[18px]">
+      <header className="mb-3 flex items-center justify-between gap-3 px-0.5">
+        <h2 id="book-a-service" className="text-[21px] font-bold tracking-[-0.01em] text-ink">Book a Service</h2>
+        <Link href="/client/rfqs/new" className="group inline-flex items-center gap-2 text-[14.5px] font-medium text-[#2340d8] hover:underline">
+          View All Services <ArrowRight size={18} aria-hidden className="transition-transform group-hover:translate-x-0.5" />
+        </Link>
+      </header>
+      <ul className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
+        {BOOK.map((s) => {
+          const params = new URLSearchParams({ family: s.family, ...("q" in s ? { q: s.q } : {}) });
+          return (
+            <li key={s.img}>
+              <Link href={`/client/rfqs/new?${params}`}
+                className="group flex h-[66px] items-center gap-3 rounded-xl border border-[#e2e6ee] bg-gradient-to-b from-[#f9fafe] to-[#eaeefa] pl-2 pr-3 transition-[border-color,box-shadow] hover:border-[#c9d1e2] hover:shadow-[0_4px_14px_rgb(30_56_120/0.10)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2340d8]">
+                <span aria-hidden className="grid h-[52px] w-[66px] shrink-0 place-items-center">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`/client/services/${s.img}.png`} alt="" width={s.w} height={s.h} loading="lazy" decoding="async"
+                    className="h-auto max-h-[52px] w-auto max-w-[66px] object-contain drop-shadow-[0_2px_2px_rgb(16_24_40/0.12)]" />
+                </span>
+                <span className="min-w-0 flex-1 text-[14px] font-semibold leading-[1.3] text-[#111318]">
+                  {s.title.map((line) => <span key={line} className="block">{line}</span>)}
+                  {"sub" in s && <span className="block text-[11.5px] font-normal leading-tight text-ink-2">{s.sub}</span>}
+                </span>
+                <ChevronRight size={18} strokeWidth={2.2} aria-hidden className="shrink-0 text-[#1c1f26] transition-transform group-hover:translate-x-0.5" />
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
 
 function Due({ days }: { days: number }) {
   const label = days === 0 ? "Due today" : days === 1 ? "Due tomorrow" : `Due in ${days} days`;
@@ -110,22 +157,7 @@ export default async function ClientDashboard() {
         </Card>
       </div>
 
-      <Card icon={<Zap size={24} strokeWidth={1.7} />} title="Quick Actions">
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {[
-            { href: "/client/rfqs/new", icon: <FilePlus2 size={26} strokeWidth={1.6} />, label: "Submit RFQ" },
-            { href: "/client/service-requests/new", icon: <BadgeCheck size={26} strokeWidth={1.6} />, label: "Request a Service" },
-            { href: "/client/reports", icon: <FileDown size={26} strokeWidth={1.6} />, label: "Download Reports" },
-            { href: "/client/invoices?status=open", icon: <CreditCard size={26} strokeWidth={1.6} />, label: "Make a Payment" },
-          ].map((a) => (
-            <Link key={a.label} href={a.href} className="group flex h-[72px] items-center gap-4 rounded-2xl border border-line bg-surface px-4 text-[16px] font-semibold text-ink shadow-[0_1px_2px_rgb(16_40_80/0.04)] hover:border-line-strong hover:shadow-pop">
-              <span aria-hidden className="grid size-12 place-items-center rounded-xl bg-[#e4ecfc] text-[#2b5cc9]">{a.icon}</span>
-              <span className="flex-1">{a.label}</span>
-              <ArrowRight size={18} aria-hidden className="text-ink-3 group-hover:text-ink" />
-            </Link>
-          ))}
-        </div>
-      </Card>
+      <BookAService />
     </div>
   );
 }
